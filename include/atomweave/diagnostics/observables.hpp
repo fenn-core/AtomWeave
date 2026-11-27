@@ -54,7 +54,7 @@ template <typename TReal> struct Observables
     TReal temperature;
     std::array<TReal, 3> momentum;
 
-    Observables evaluate(state::ParticleState<TReal> &state, TReal mass,
+    Observables evaluate(const state::ParticleState<TReal> &state, TReal mass,
                          TReal potential_energy_)
     {
         Observables observables;

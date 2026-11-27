@@ -90,7 +90,7 @@ void gaussian_velocities(state::ParticleState<TReal> &state, TReal temperature,
     }
 
     TReal scaling_factor =
-        std::sqrt(temperature / (2 * kinetic_energy / (3 * state.size() - 3)));
+        std::sqrt(temperature / diagnostics::temperature(kinetic_energy, state.size()));
 
     for (std::size_t i = 0; i < state.size(); ++i)
     {
