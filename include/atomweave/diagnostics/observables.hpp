@@ -55,17 +55,19 @@ template <typename TReal> struct Observables
     std::array<TReal, 3> momentum;
 
     Observables evaluate(const state::ParticleState<TReal> &state, TReal mass,
-                         TReal potential_energy_)
+                         TReal potential_energy_) const
     {
-        Observables observables;
+        const auto ke = diagnostics::kinetic_energy(state, mass);
 
-        observables.kinetic_energy = kinetic_energy(state, mass);
-        observables.potential_energy = potential_energy_;
-        observables.total_energy = kinetic_energy + potential_energy_;
-        observables.temperature = temperature(kinetic_energy, state.size());
-        observables.momentum = total_momentum(state, mass);
+        Observables instance{
+            .kinetic_energy = ke,
+            .potential_energy = potential_energy_,
+            .total_energy = ke + potential_energy_,
+            .temperature = diagnostics::temperature(ke, state.size()),
+            .momentum = total_momentum(state, mass),
+        };
 
-        return observables;
+        return instance;
     }
 };
 

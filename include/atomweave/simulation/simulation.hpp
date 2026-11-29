@@ -34,7 +34,7 @@ template <typename TReal, typename TKernel> class Simulation
 
         : state_(std::move(state)), domain_(std::move(periodic_cube)),
           interaction_(std::move(interaction)), kernel_(std::move(kernel)),
-          integrator_(std::move(integrator))
+          integrator_(std::move(integrator)), mass_(mass), dt_(dt)
     {
         if (mass <= 0 || dt <= 0)
         {
