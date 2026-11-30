@@ -13,8 +13,8 @@ namespace atomweave::kernel
 template <typename TReal> struct ScalarForce
 {
     TReal evaluate(state::ParticleState<TReal> &state,
-                   const domain::PeriodicCube<TReal> &periodic_cube,
-                   const physics::LennardJones<TReal> &lennard_jones)
+                   const domain::PeriodicCube<TReal> &domain,
+                   const physics::LennardJones<TReal> &interaction)
     {
         TReal total_energy = 0.0;
 
@@ -27,21 +27,21 @@ template <typename TReal> struct ScalarForce
         {
             for (std::size_t i = 0; i < j; ++i)
             {
-                TReal dx = periodic_cube.minimum_image(state.position.x[i] -
+                TReal dx = domain.minimum_image(state.position.x[i] -
                                                        state.position.x[j]);
-                TReal dy = periodic_cube.minimum_image(state.position.y[i] -
+                TReal dy = domain.minimum_image(state.position.y[i] -
                                                        state.position.y[j]);
-                TReal dz = periodic_cube.minimum_image(state.position.z[i] -
+                TReal dz = domain.minimum_image(state.position.z[i] -
                                                        state.position.z[j]);
 
                 TReal r_squared = dx * dx + dy * dy + dz * dz;
 
-                if (r_squared > lennard_jones.cutoff_squared())
+                if (r_squared > interaction.cutoff_squared())
                 {
                     continue;
                 }
 
-                TReal force_coeff = lennard_jones.force_coefficient(r_squared);
+                TReal force_coeff = interaction.force_coefficient(r_squared);
 
                 TReal F_x = force_coeff * dx;
                 TReal F_y = force_coeff * dy;
@@ -55,7 +55,7 @@ template <typename TReal> struct ScalarForce
                 state.force.y[j] -= F_y;
                 state.force.z[j] -= F_z;
 
-                total_energy += lennard_jones.potential(std::sqrt(r_squared));
+                total_energy += interaction.potential(std::sqrt(r_squared));
             }
         }
         return total_energy;
