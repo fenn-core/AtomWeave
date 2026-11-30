@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <numeric>
@@ -68,6 +69,15 @@ template <typename TReal> class CellList
         return cell_width_;
     }
 
+    [[nodiscard]] std::size_t cell_index(std::size_t x, std::size_t y,
+                                         std::size_t z) const
+    {
+        const auto c_x = axis_index(x);
+        const auto c_y = axis_index(y);
+        const auto c_z = axis_index(z);
+        return c_x + cells_per_axis_ * c_y + cells_per_axis_ * cells_per_axis_ * c_z;
+    }
+
     [[nodiscard]] std::span<const std::size_t> particles(std::size_t cell) const
     {
         assert(cell + 1 < cell_offsets_.size());
@@ -78,13 +88,16 @@ template <typename TReal> class CellList
         return std::span{particle_indices_}.subspan(offset, length);
     }
 
-    [[nodiscard]] std::size_t cell_index(std::size_t x, std::size_t y,
-                                         std::size_t z) const
+    std::array<std::size_t, 27> neighboring_cells(std::size_t cell)
     {
-        const auto c_x = axis_index(x);
-        const auto c_y = axis_index(y);
-        const auto c_z = axis_index(z);
-        return c_x + cells_per_axis_ * c_y + cells_per_axis_ * cells_per_axis_ * c_z;
+        switch (cells_per_axis_)
+        {
+        case 1:
+            return ;
+
+        }
+
+
     }
 
     void build(const state::ParticleState<TReal> &state)
