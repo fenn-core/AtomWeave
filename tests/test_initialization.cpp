@@ -8,7 +8,7 @@
 #include "state/particle_state.hpp"
 #include "initialization/init.hpp"
 #include "diagnostics/observables.hpp"
-#include "tests/test.hpp"
+#include "test.hpp"
 
 
 int main()

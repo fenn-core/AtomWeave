@@ -2,7 +2,7 @@
 #include <iostream>
 #include "diagnostics/observables.hpp"
 #include "state/particle_state.hpp"
-#include "tests/test.hpp"
+#include "test.hpp"
 
 
 int main()

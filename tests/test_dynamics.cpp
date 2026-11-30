@@ -8,7 +8,7 @@
 #include "kernel/scalar_force.hpp"
 #include "physics/lennard_jones.hpp"
 #include "state/particle_state.hpp"
-#include "tests/test.hpp"
+#include "test.hpp"
 
 
 int main()
