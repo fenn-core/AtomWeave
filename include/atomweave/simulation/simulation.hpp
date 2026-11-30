@@ -58,42 +58,42 @@ template <typename TReal, typename TKernel> class Simulation
         ++step_count_;
     }
 
-    const state::ParticleState<TReal> &state() const
+    [[nodiscard]] const state::ParticleState<TReal> &state() const
     {
         return state_;
     }
 
-    const domain::PeriodicCube<TReal> &domain() const
+    [[nodiscard]] const domain::PeriodicCube<TReal> &domain() const
     {
         return domain_;
     }
 
-    const physics::LennardJones<TReal> &interaction() const
+    [[nodiscard]] const physics::LennardJones<TReal> &interaction() const
     {
         return interaction_;
     }
 
-    std::size_t step_count() const
+    [[nodiscard]] std::size_t step_count() const
     {
         return step_count_;
     }
 
-    TReal time() const
+    [[nodiscard]] TReal time() const
     {
         return step_count_ * dt_;
     }
 
-    TReal mass() const
+    [[nodiscard]] TReal mass() const
     {
         return mass_;
     }
 
-    TReal dt() const
+    [[nodiscard]] TReal dt() const
     {
         return dt_;
     }
 
-    TReal potential_energy() const
+    [[nodiscard]] TReal potential_energy() const
     {
         return potential_energy_;
     }

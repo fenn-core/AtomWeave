@@ -1,8 +1,8 @@
 #pragma once
 
 #include <algorithm>
-#include <cmath>
 #include <cassert>
+#include <cmath>
 #include <numeric>
 #include <span>
 #include <stdexcept>
@@ -21,7 +21,7 @@ template <typename TReal> class CellList
     std::vector<std::size_t> particle_indices_;
     std::vector<std::size_t> cell_counts_;
 
-    CellList(TReal box_length, TReal search_radius)
+    explicit CellList(TReal box_length, TReal search_radius)
     {
         constexpr auto size_max = std::numeric_limits<std::size_t>::max();
         constexpr auto digits_max = std::numeric_limits<std::size_t>::digits;
