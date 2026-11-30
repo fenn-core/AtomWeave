@@ -16,8 +16,8 @@ int main()
     state::ParticleState<double> state(64);
     physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
     domain::PeriodicCube periodic_cube(6.0);
-    kernel::ScalarForceKernel<double> kernel;
-    dynamics::VelocityVerlet<double, kernel::ScalarForceKernel<double>> velocity_verlet;
+    kernel::ScalarForce<double> kernel;
+    dynamics::VelocityVerlet<double, kernel::ScalarForce<double>> velocity_verlet;
     init::cubic_lattice(state, 6.0, 4);
     init::gaussian_velocities(state, 1.0, 1.0, 42);
 

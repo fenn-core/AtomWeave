@@ -10,7 +10,7 @@
 namespace atomweave::kernel
 {
 
-template <typename TReal> struct ScalarForceKernel
+template <typename TReal> struct ScalarForce
 {
     TReal evaluate(state::ParticleState<TReal> &state,
                    const domain::PeriodicCube<TReal> &periodic_cube,

@@ -17,7 +17,7 @@ template <typename TReal, typename TKernel> class Simulation
     state::ParticleState<TReal> state_;
     domain::PeriodicCube<TReal> domain_;
     physics::LennardJones<TReal> interaction_;
-    kernel::ScalarForceKernel<TReal> kernel_;
+    kernel::ScalarForce<TReal> kernel_;
     dynamics::VelocityVerlet<TReal, TKernel> integrator_;
     TReal mass_;
     TReal dt_;
@@ -28,7 +28,7 @@ template <typename TReal, typename TKernel> class Simulation
     explicit Simulation(state::ParticleState<TReal> state,
                         domain::PeriodicCube<TReal> periodic_cube,
                         physics::LennardJones<TReal> interaction,
-                        kernel::ScalarForceKernel<TReal> kernel,
+                        kernel::ScalarForce<TReal> kernel,
                         dynamics::VelocityVerlet<TReal, TKernel> integrator, TReal mass,
                         TReal dt)
 

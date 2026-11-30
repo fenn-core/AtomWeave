@@ -21,8 +21,8 @@ int main()
         state::ParticleState<double> state(1);
         physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
         domain::PeriodicCube periodic_cube(10.0);
-        kernel::ScalarForceKernel<double> kernel;
-        dynamics::VelocityVerlet<double, kernel::ScalarForceKernel<double>>
+        kernel::ScalarForce<double> kernel;
+        dynamics::VelocityVerlet<double, kernel::ScalarForce<double>>
             velocity_verlet;
 
         state.set_position(0, 9.9, 0.1, 5.0);
@@ -62,8 +62,8 @@ int main()
         state::ParticleState<double> state(2);
         physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
         domain::PeriodicCube periodic_cube(10.0);
-        kernel::ScalarForceKernel<double> kernel;
-        dynamics::VelocityVerlet<double, kernel::ScalarForceKernel<double>>
+        kernel::ScalarForce<double> kernel;
+        dynamics::VelocityVerlet<double, kernel::ScalarForce<double>>
             velocity_verlet;
 
         state.set_position(0, 0.0, 0.0, 0.0);
@@ -129,8 +129,8 @@ int main()
         state::ParticleState<double> state(2);
         physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
         domain::PeriodicCube periodic_cube(10.0);
-        kernel::ScalarForceKernel<double> kernel;
-        dynamics::VelocityVerlet<double, kernel::ScalarForceKernel<double>>
+        kernel::ScalarForce<double> kernel;
+        dynamics::VelocityVerlet<double, kernel::ScalarForce<double>>
             velocity_verlet;
 
         state.set_position(0, 4.0, 0.0, 0.0);
