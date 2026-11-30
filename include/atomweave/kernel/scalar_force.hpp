@@ -18,9 +18,9 @@ template <typename TReal> struct ScalarForceKernel
     {
         TReal total_energy = 0.0;
 
-        std::fill(state.force.x.begin(), state.force.x.end(), 0);
-        std::fill(state.force.y.begin(), state.force.y.end(), 0);
-        std::fill(state.force.z.begin(), state.force.z.end(), 0);
+        std::ranges::fill(state.force.x, 0);
+        std::ranges::fill(state.force.y, 0);
+        std::ranges::fill(state.force.z, 0);
 
 
         for (std::size_t j = 1; j < state.size(); ++j)

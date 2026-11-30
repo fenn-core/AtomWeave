@@ -57,7 +57,7 @@ template <typename TReal> struct ParticleState
         assert_consistent_size();
     }
 
-    std::size_t size() const
+    [[nodiscard]] std::size_t size() const
     {
         return position.x.size();
     }
