@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cassert>
 #include <numeric>
 #include <span>
 #include <stdexcept>
@@ -69,6 +70,8 @@ template <typename TReal> class CellList
 
     [[nodiscard]] std::span<const std::size_t> particles(std::size_t cell) const
     {
+        assert(cell + 1 < cell_offsets_.size());
+
         const auto offset = cell_offsets_[cell];
         const auto length = cell_offsets_[cell + 1] - offset;
 
