@@ -22,6 +22,19 @@ template <typename TReal> class CellList
     std::vector<std::size_t> particle_indices_;
     std::vector<std::size_t> cell_counts_;
 
+    [[nodiscard]] std::size_t axis_index(std::size_t coord) const
+    {
+        return std::min(std::floor(coord / cell_width_), (cells_per_axis_ - 1));
+    }
+
+    [[nodiscard]] std::size_t wrap_cell_coordinate(std::size_t coord) const
+    {
+        return coord -
+            cells_per_axis_ *
+            static_cast<std::size_t>(std::floor(coord / cells_per_axis_));
+    }
+
+  public:
     explicit CellList(TReal box_length, TReal search_radius)
     {
         constexpr auto size_max = std::numeric_limits<std::size_t>::max();
@@ -35,6 +48,12 @@ template <typename TReal> class CellList
         }
 
         cells_per_axis_ = std::max(1, std::floor(box_length / search_radius));
+
+        if (cells_per_axis_ < 3)
+        {
+            throw std::invalid_argument("Invalid cells per axis value");
+        }
+
         cell_width_ = box_length / cells_per_axis_;
 
         if (cells_per_axis_ > (size_max - 1) / cells_per_axis_ / cells_per_axis_)
@@ -48,12 +67,6 @@ template <typename TReal> class CellList
         cell_counts_.resize(cell_count);
     }
 
-    [[nodiscard]] std::size_t axis_index(std::size_t coord) const
-    {
-        return std::min(std::floor(coord / cell_width_), (cells_per_axis_ - 1));
-    }
-
-  public:
     [[nodiscard]] std::size_t cell_count() const
     {
         return cell_counts_.size();
@@ -78,6 +91,36 @@ template <typename TReal> class CellList
         return c_x + cells_per_axis_ * c_y + cells_per_axis_ * cells_per_axis_ * c_z;
     }
 
+    [[nodiscard]] std::array<std::size_t, 27> neighboring_cells(std::size_t cell) const
+    {
+        assert(cells_per_axis_ >= 3);
+
+        std::array<std::size_t, 27> neighbors;
+        std::size_t neighbor_count = 0;
+
+        std::size_t i = cell % cells_per_axis_;
+        std::size_t j = static_cast<std::size_t>(std::floor(cell / cells_per_axis_)) %
+            cells_per_axis_;
+        std::size_t k = static_cast<std::size_t>(
+            std::floor(cell / (cells_per_axis_ * cells_per_axis_)));
+
+        for (int u = -1; u <= 1; ++u)
+        {
+            for (int v = -1; v <= 1; ++v)
+            {
+                for (int s = -1; s <= 1; ++s)
+                {
+                    neighbors[neighbor_count] = wrap_cell_coordinate(i + u) +
+                        cells_per_axis_ * wrap_cell_coordinate(j + v) +
+                        cells_per_axis_ * cells_per_axis_ * wrap_cell_coordinate(k + s);
+                }
+            }
+        }
+
+        assert(neighbor_count == 27);
+        return neighbors;
+    }
+
     [[nodiscard]] std::span<const std::size_t> particles(std::size_t cell) const
     {
         assert(cell + 1 < cell_offsets_.size());
@@ -86,18 +129,6 @@ template <typename TReal> class CellList
         const auto length = cell_offsets_[cell + 1] - offset;
 
         return std::span{particle_indices_}.subspan(offset, length);
-    }
-
-    std::array<std::size_t, 27> neighboring_cells(std::size_t cell)
-    {
-        switch (cells_per_axis_)
-        {
-        case 1:
-            return ;
-
-        }
-
-
     }
 
     void build(const state::ParticleState<TReal> &state)

@@ -48,16 +48,11 @@ template <typename TReal> struct CellForce
 
         cell_list_.build(state);
 
-        for (std::size_t i = 0; i < cell_list_.cell_count(); ++i)
+        for (std::size_t cell = 0; cell < cell_list_.cell_count(); ++cell)
         {
-            for (std::size_t j = 0;)
-            {
+            const auto intracell_particles = cell_list_.particles(cell);
+            
 
-
-                if (< i)
-                {
-                }
-            }
         }
     }
 };
