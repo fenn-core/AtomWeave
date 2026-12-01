@@ -4,6 +4,7 @@
 #include <array>
 #include <cassert>
 #include <cmath>
+#include <cstdint>
 #include <numeric>
 #include <span>
 #include <stdexcept>
@@ -27,11 +28,17 @@ template <typename TReal> class CellList
         return std::min(std::floor(coord / cell_width_), (cells_per_axis_ - 1));
     }
 
-    [[nodiscard]] std::size_t wrap_cell_coordinate(std::size_t coord) const
+    [[nodiscard]] std::size_t wrap_cell_coordinate(std::int64_t coord) const
     {
-        return coord -
-            cells_per_axis_ *
-            static_cast<std::size_t>(std::floor(coord / cells_per_axis_));
+        if (coord == -1)
+        {
+            return cells_per_axis_ - 1;
+        }
+        if (coord == cells_per_axis_)
+        {
+            return 0;
+        }
+        return coord;
     }
 
   public:
