@@ -1,8 +1,8 @@
 #pragma once
 
 #include <algorithm>
-#include <cmath>
 #include "domain/periodic_cube.hpp"
+#include "kernel/pair_evaluation.hpp"
 #include "physics/lennard_jones.hpp"
 #include "state/particle_state.hpp"
 
@@ -27,7 +27,7 @@ template <typename TReal> struct AllPairsScalar
         {
             for (std::size_t i = 0; i < j; ++i)
             {
-
+                total_energy += evaluate_pair_scalar(state, domain, interaction, i, j);
             }
         }
         return total_energy;

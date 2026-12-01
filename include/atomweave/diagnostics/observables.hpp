@@ -60,15 +60,13 @@ template <typename TReal> struct Observables
     {
         const auto ke = diagnostics::kinetic_energy(state, mass);
 
-        Observables instance{
+        return {
             .kinetic_energy = ke,
             .potential_energy = potential_energy_,
             .total_energy = ke + potential_energy_,
             .temperature = diagnostics::temperature(ke, state.size()),
             .momentum = total_momentum(state, mass),
         };
-
-        return instance;
     }
 };
 

@@ -75,6 +75,7 @@ template <typename TReal> struct LennardJones
     {
         return r_c * r_c;
     }
+
 };
 
 } // namespace atomweave::physics

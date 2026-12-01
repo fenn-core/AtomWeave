@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include "domain/periodic_cube.hpp"
 #include "physics/lennard_jones.hpp"
 #include "state/particle_state.hpp"
@@ -9,20 +10,20 @@ namespace atomweave::kernel
 {
 
 template <typename TReal>
-
-
-    TReal dx = domain.minimum_image(state.position.x[i] -
-                                           state.position.x[j]);
-    TReal dy = domain.minimum_image(state.position.y[i] -
-                                           state.position.y[j]);
-    TReal dz = domain.minimum_image(state.position.z[i] -
-                                           state.position.z[j]);
+TReal evaluate_pair_scalar(state::ParticleState<TReal> &state,
+                     const domain::PeriodicCube<TReal> &domain,
+                     const physics::LennardJones<TReal> &interaction, std::size_t i,
+                     std::size_t j)
+{
+    TReal dx = domain.minimum_image(state.position.x[i] - state.position.x[j]);
+    TReal dy = domain.minimum_image(state.position.y[i] - state.position.y[j]);
+    TReal dz = domain.minimum_image(state.position.z[i] - state.position.z[j]);
 
     TReal r_squared = dx * dx + dy * dy + dz * dz;
 
     if (r_squared > interaction.cutoff_squared())
     {
-        continue;
+        return 0.0;
     }
 
     TReal force_coeff = interaction.force_coefficient(r_squared);
@@ -39,7 +40,7 @@ template <typename TReal>
     state.force.y[j] -= F_y;
     state.force.z[j] -= F_z;
 
-    total_energy += interaction.potential(std::sqrt(r_squared));
-
-
+    return interaction.potential(std::sqrt(r_squared));
 }
+
+} // namespace atomweave::kernel

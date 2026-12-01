@@ -5,6 +5,7 @@
 #include <cassert>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <numeric>
 #include <span>
 #include <stdexcept>
@@ -23,9 +24,10 @@ template <typename TReal> class CellList
     std::vector<std::size_t> particle_indices_;
     std::vector<std::size_t> cell_counts_;
 
-    [[nodiscard]] std::size_t axis_index(std::size_t coord) const
+    [[nodiscard]] std::size_t axis_index(TReal particle_coord) const
     {
-        return std::min(std::floor(coord / cell_width_), (cells_per_axis_ - 1));
+        return std::min(std::floor(particle_coord / cell_width_),
+                        (cells_per_axis_ - 1.0));
     }
 
     [[nodiscard]] std::size_t wrap_cell_coordinate(std::int64_t coord) const
@@ -34,7 +36,7 @@ template <typename TReal> class CellList
         {
             return cells_per_axis_ - 1;
         }
-        if (coord == cells_per_axis_)
+        if (static_cast<std::size_t>(coord) == cells_per_axis_)
         {
             return 0;
         }
@@ -49,12 +51,12 @@ template <typename TReal> class CellList
 
         if (box_length <= 0 || !std::isfinite(box_length) || search_radius <= 0 ||
             !std::isfinite(search_radius) ||
-            box_length / std::ldexp(2, search_radius) <= digits_max)
+            box_length / search_radius >= std::ldexp(1.0, digits_max))
         {
             throw std::invalid_argument("Invalid box length and/or search radius");
         }
 
-        cells_per_axis_ = std::max(1, std::floor(box_length / search_radius));
+        cells_per_axis_ = std::max(1.0, std::floor(box_length / search_radius));
 
         if (cells_per_axis_ < 3)
         {
@@ -84,13 +86,12 @@ template <typename TReal> class CellList
         return cells_per_axis_;
     }
 
-    [[nodiscard]] std::size_t cell_width() const
+    [[nodiscard]] TReal cell_width() const
     {
         return cell_width_;
     }
 
-    [[nodiscard]] std::size_t cell_index(std::size_t x, std::size_t y,
-                                         std::size_t z) const
+    [[nodiscard]] std::size_t cell_index(TReal x, TReal y, TReal z) const
     {
         const auto c_x = axis_index(x);
         const auto c_y = axis_index(y);
@@ -101,15 +102,16 @@ template <typename TReal> class CellList
     [[nodiscard]] std::array<std::size_t, 27> neighboring_cells(std::size_t cell) const
     {
         assert(cells_per_axis_ >= 3);
+        assert(cell < cell_count());
 
-        std::array<std::size_t, 27> neighbors;
+        std::array<std::size_t, 27> neighbors{};
         std::size_t neighbor_count = 0;
 
         const std::size_t i = cell % cells_per_axis_;
         const std::size_t j =
             static_cast<std::size_t>(std::floor(cell / cells_per_axis_)) %
             cells_per_axis_;
-        const std::size_t k = static_cast<std::size_t>(
+        const auto k = static_cast<std::size_t>(
             std::floor(cell / (cells_per_axis_ * cells_per_axis_)));
 
         for (int u = -1; u <= 1; ++u)
@@ -118,9 +120,13 @@ template <typename TReal> class CellList
             {
                 for (int s = -1; s <= 1; ++s)
                 {
-                    neighbors[neighbor_count] = wrap_cell_coordinate(i + u) +
-                        cells_per_axis_ * wrap_cell_coordinate(j + v) +
-                        cells_per_axis_ * cells_per_axis_ * wrap_cell_coordinate(k + s);
+                    neighbors[neighbor_count] =
+                        wrap_cell_coordinate(static_cast<std::int64_t>(i) + u) +
+                        cells_per_axis_ *
+                            wrap_cell_coordinate(static_cast<std::int64_t>(j) + v) +
+                        cells_per_axis_ * cells_per_axis_ *
+                            wrap_cell_coordinate(static_cast<std::int64_t>(k) + s);
+
                     ++neighbor_count;
                 }
             }

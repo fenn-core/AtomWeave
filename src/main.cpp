@@ -8,6 +8,8 @@
 #include "physics/lennard_jones.hpp"
 #include "simulation/simulation.hpp"
 #include "state/particle_state.hpp"
+#include "kernel/cell_scalar.hpp"
+
 
 int main()
 {
@@ -15,9 +17,9 @@ int main()
 
     state::ParticleState<double> state(64);
     physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
-    domain::PeriodicCube periodic_cube(6.0);
-    kernel::AllPairsScalar<double> kernel;
-    dynamics::VelocityVerlet<double, kernel::AllPairsScalar<double>> velocity_verlet;
+    domain::PeriodicCube periodic_cube(12.0);
+    kernel::CellScalar kernel(periodic_cube, lennard_jones, 2.6);
+    dynamics::VelocityVerlet<double, kernel::CellScalar<double>> velocity_verlet;
     init::cubic_lattice(state, 6.0, 4);
     init::gaussian_velocities(state, 1.0, 1.0, 42);
 

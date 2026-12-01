@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include "domain/periodic_cube.hpp"
+#include "kernel/pair_evaluation.hpp"
 #include "physics/lennard_jones.hpp"
 #include "spatial/cell_list.hpp"
 
@@ -18,15 +19,16 @@ template <typename TReal> struct CellScalar
     spatial::CellList<TReal> cell_list_;
 
   public:
-    CellScalar(const domain::PeriodicCube<TReal> &domain,
-              const physics::LennardJones<TReal> &interaction, const TReal search_radius)
-        : box_length_(domain.side_length()), search_radius_(search_radius)
+    explicit CellScalar(const domain::PeriodicCube<TReal> &domain,
+                        const physics::LennardJones<TReal> &interaction,
+                        const TReal search_radius)
+        : box_length_(domain.side_length()), search_radius_(search_radius),
+          cell_list_(box_length_, search_radius_)
     {
         if (box_length_ <= 0 || search_radius_ <= 0 || search_radius < interaction.r_c)
         {
             throw std::invalid_argument("Invalid CellForce kernel parameters");
         }
-        cell_list_ = spatial::CellList<TReal>{box_length_, search_radius_};
     }
 
     TReal evaluate(state::ParticleState<TReal> &state,
@@ -58,8 +60,10 @@ template <typename TReal> struct CellScalar
             }
             const auto neighbors = cell_list_.neighboring_cells(cell);
 
-            for (std::size_t neighbor = 0; neighbor <= neighbors.size(); ++neighbor)
+            for (std::size_t idx = 0; idx < neighbors.size(); ++idx)
             {
+                const auto neighbor = neighbors[idx];
+
                 if (cell > neighbor)
                 {
                     continue;
@@ -70,20 +74,22 @@ template <typename TReal> struct CellScalar
                     {
                         for (std::size_t i = 0; i < j; ++i)
                         {
-                            intracell_particles[j], intracell_particles[i];
-
+                            total_energy += evaluate_pair_scalar(
+                                state, domain, interaction, intracell_particles[i],
+                                intracell_particles[j]);
                         }
                     }
                 }
                 if (cell < neighbor)
                 {
                     const auto neighboring_particles = cell_list_.particles(neighbor);
-                    for (std::size_t j = 1; j < intracell_particles.size(); ++j)
+                    for (std::size_t j = 0; j < intracell_particles.size(); ++j)
                     {
                         for (std::size_t i = 0; i < neighboring_particles.size(); ++i)
                         {
-                            intracell_particles[j], neighboring_particles[i];
-
+                            total_energy += evaluate_pair_scalar(
+                                state, domain, interaction, neighboring_particles[i],
+                                intracell_particles[j]);
                         }
                     }
                 }
