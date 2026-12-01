@@ -1,13 +1,13 @@
 
+#include <iostream>
 #include "domain/periodic_cube.hpp"
 #include "dynamics/velocity_verlet.hpp"
+#include "initialization/init.hpp"
 #include "io/writers.hpp"
-#include "kernel/scalar_force.hpp"
+#include "kernel/all_pairs_scalar.hpp"
 #include "physics/lennard_jones.hpp"
 #include "simulation/simulation.hpp"
 #include "state/particle_state.hpp"
-#include "initialization/init.hpp"
-#include <iostream>
 
 int main()
 {
@@ -16,8 +16,8 @@ int main()
     state::ParticleState<double> state(64);
     physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
     domain::PeriodicCube periodic_cube(6.0);
-    kernel::ScalarForce<double> kernel;
-    dynamics::VelocityVerlet<double, kernel::ScalarForce<double>> velocity_verlet;
+    kernel::AllPairsScalar<double> kernel;
+    dynamics::VelocityVerlet<double, kernel::AllPairsScalar<double>> velocity_verlet;
     init::cubic_lattice(state, 6.0, 4);
     init::gaussian_velocities(state, 1.0, 1.0, 42);
 

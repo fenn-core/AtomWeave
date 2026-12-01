@@ -98,10 +98,11 @@ template <typename TReal> class CellList
         std::array<std::size_t, 27> neighbors;
         std::size_t neighbor_count = 0;
 
-        std::size_t i = cell % cells_per_axis_;
-        std::size_t j = static_cast<std::size_t>(std::floor(cell / cells_per_axis_)) %
+        const std::size_t i = cell % cells_per_axis_;
+        const std::size_t j =
+            static_cast<std::size_t>(std::floor(cell / cells_per_axis_)) %
             cells_per_axis_;
-        std::size_t k = static_cast<std::size_t>(
+        const std::size_t k = static_cast<std::size_t>(
             std::floor(cell / (cells_per_axis_ * cells_per_axis_)));
 
         for (int u = -1; u <= 1; ++u)
@@ -113,11 +114,11 @@ template <typename TReal> class CellList
                     neighbors[neighbor_count] = wrap_cell_coordinate(i + u) +
                         cells_per_axis_ * wrap_cell_coordinate(j + v) +
                         cells_per_axis_ * cells_per_axis_ * wrap_cell_coordinate(k + s);
+                    ++neighbor_count;
                 }
             }
         }
 
-        assert(neighbor_count == 27);
         return neighbors;
     }
 

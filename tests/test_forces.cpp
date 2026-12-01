@@ -3,7 +3,7 @@
 #include <iostream>
 #include <string>
 #include "domain/periodic_cube.hpp"
-#include "kernel/scalar_force.hpp"
+#include "kernel/all_pairs_scalar.hpp"
 #include "physics/lennard_jones.hpp"
 #include "state/particle_state.hpp"
 #include "test.hpp"
@@ -28,7 +28,7 @@ int main()
     double total_potential[] = {
         6.7148350083, 0.0748161073, -0.2650202257, -0.0006047567, 0, 0};
 
-    kernel::ScalarForce<double> kernel;
+    kernel::AllPairsScalar<double> kernel;
     double energy;
 
     for (std::size_t i = 0; i < std::size(r_vals); ++i)

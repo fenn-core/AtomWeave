@@ -5,7 +5,7 @@
 #include "diagnostics/observables.hpp"
 #include "domain/periodic_cube.hpp"
 #include "dynamics/velocity_verlet.hpp"
-#include "kernel/scalar_force.hpp"
+#include "kernel/all_pairs_scalar.hpp"
 #include "physics/lennard_jones.hpp"
 #include "state/particle_state.hpp"
 
@@ -17,7 +17,7 @@ template <typename TReal, typename TKernel> class Simulation
     state::ParticleState<TReal> state_;
     domain::PeriodicCube<TReal> domain_;
     physics::LennardJones<TReal> interaction_;
-    kernel::ScalarForce<TReal> kernel_;
+    kernel::AllPairsScalar<TReal> kernel_;
     dynamics::VelocityVerlet<TReal, TKernel> integrator_;
     TReal mass_;
     TReal dt_;
@@ -28,7 +28,7 @@ template <typename TReal, typename TKernel> class Simulation
     explicit Simulation(state::ParticleState<TReal> state,
                         domain::PeriodicCube<TReal> periodic_cube,
                         physics::LennardJones<TReal> interaction,
-                        kernel::ScalarForce<TReal> kernel,
+                        kernel::AllPairsScalar<TReal> kernel,
                         dynamics::VelocityVerlet<TReal, TKernel> integrator, TReal mass,
                         TReal dt)
 
@@ -98,7 +98,7 @@ template <typename TReal, typename TKernel> class Simulation
         return potential_energy_;
     }
 
-    diagnostics::Observables<TReal> observables() const
+    [[nodiscard]] diagnostics::Observables<TReal> observables() const
     {
         diagnostics::Observables<TReal> observables;
         return observables.evaluate(state_, mass_, potential_energy_);

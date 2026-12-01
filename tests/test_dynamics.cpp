@@ -5,7 +5,7 @@
 #include <string>
 #include "domain/periodic_cube.hpp"
 #include "dynamics/velocity_verlet.hpp"
-#include "kernel/scalar_force.hpp"
+#include "kernel/all_pairs_scalar.hpp"
 #include "physics/lennard_jones.hpp"
 #include "state/particle_state.hpp"
 #include "test.hpp"
@@ -21,8 +21,8 @@ int main()
         state::ParticleState<double> state(1);
         physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
         domain::PeriodicCube periodic_cube(10.0);
-        kernel::ScalarForce<double> kernel;
-        dynamics::VelocityVerlet<double, kernel::ScalarForce<double>>
+        kernel::AllPairsScalar<double> kernel;
+        dynamics::VelocityVerlet<double, kernel::AllPairsScalar<double>>
             velocity_verlet;
 
         state.set_position(0, 9.9, 0.1, 5.0);
@@ -62,8 +62,8 @@ int main()
         state::ParticleState<double> state(2);
         physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
         domain::PeriodicCube periodic_cube(10.0);
-        kernel::ScalarForce<double> kernel;
-        dynamics::VelocityVerlet<double, kernel::ScalarForce<double>>
+        kernel::AllPairsScalar<double> kernel;
+        dynamics::VelocityVerlet<double, kernel::AllPairsScalar<double>>
             velocity_verlet;
 
         state.set_position(0, 0.0, 0.0, 0.0);
@@ -129,8 +129,8 @@ int main()
         state::ParticleState<double> state(2);
         physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
         domain::PeriodicCube periodic_cube(10.0);
-        kernel::ScalarForce<double> kernel;
-        dynamics::VelocityVerlet<double, kernel::ScalarForce<double>>
+        kernel::AllPairsScalar<double> kernel;
+        dynamics::VelocityVerlet<double, kernel::AllPairsScalar<double>>
             velocity_verlet;
 
         state.set_position(0, 4.0, 0.0, 0.0);

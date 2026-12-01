@@ -8,7 +8,7 @@ namespace atomweave::diagnostics
 {
 
 template <typename TReal>
-TReal kinetic_energy(const state::ParticleState<TReal> &state, TReal mass)
+[[nodiscard]] TReal kinetic_energy(const state::ParticleState<TReal> &state, TReal mass)
 {
     TReal total = 0.0;
     for (std::size_t i = 0; i < state.size(); ++i)
@@ -21,7 +21,8 @@ TReal kinetic_energy(const state::ParticleState<TReal> &state, TReal mass)
 }
 
 template <typename TReal>
-std::array<TReal, 3> total_momentum(const state::ParticleState<TReal> &state, TReal mass)
+[[nodiscard]] std::array<TReal, 3>
+total_momentum(const state::ParticleState<TReal> &state, TReal mass)
 {
     TReal total_x = 0.0;
     TReal total_y = 0.0;
@@ -41,7 +42,7 @@ std::array<TReal, 3> total_momentum(const state::ParticleState<TReal> &state, TR
 }
 
 template <typename TReal>
-TReal temperature(TReal kinetic_energy, std::size_t particle_count)
+[[nodiscard]] TReal temperature(TReal kinetic_energy, std::size_t particle_count)
 {
     return 2 * kinetic_energy / (3 * static_cast<TReal>(particle_count) - 3);
 }
@@ -54,8 +55,8 @@ template <typename TReal> struct Observables
     TReal temperature;
     std::array<TReal, 3> momentum;
 
-    Observables evaluate(const state::ParticleState<TReal> &state, TReal mass,
-                         TReal potential_energy_) const
+    [[nodiscard]] Observables evaluate(const state::ParticleState<TReal> &state,
+                                       TReal mass, TReal potential_energy_) const
     {
         const auto ke = diagnostics::kinetic_energy(state, mass);
 
