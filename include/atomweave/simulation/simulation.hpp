@@ -103,6 +103,7 @@ template <typename TReal, typename TKernel> class Simulation
         diagnostics::Observables<TReal> observables;
         return observables.evaluate(state_, mass_, potential_energy_);
     }
+
 };
 
 } // namespace atomweave::simulation

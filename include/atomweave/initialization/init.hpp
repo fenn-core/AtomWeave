@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <cstdint>
 #include <random>
 #include <stdexcept>
 #include "diagnostics/observables.hpp"
@@ -10,41 +11,156 @@
 namespace atomweave::init
 {
 
-template <typename TReal>
-void cubic_lattice(state::ParticleState<TReal> &state, TReal box_length,
-                   std::size_t particles_per_axis)
+template <typename TReal, typename TDomain>
+void cubic_lattice(state::ParticleState<TReal> &state, std::size_t starting_idx,
+                   const TDomain &domain, std::size_t particles_per_axis, TReal center_x,
+                   TReal center_y, TReal center_z)
 {
-    if (particles_per_axis == 0 ||
-        particles_per_axis > state.size() / particles_per_axis / particles_per_axis ||
-        particles_per_axis * particles_per_axis * particles_per_axis != state.size())
+    if (!std::isfinite(center_x) || !std::isfinite(center_y) || !std::isfinite(center_z))
+    {
+        throw std::invalid_argument("Invalid cubic lattice center coordinates");
+    }
+
+    if (particles_per_axis == 0 || starting_idx > state.size() ||
+        particles_per_axis >
+            (state.size() - starting_idx) / particles_per_axis / particles_per_axis)
     {
         throw std::invalid_argument("Invalid cubic lattice dimensions");
     }
 
-    TReal dx = box_length / particles_per_axis;
+    const TReal lattice_spacing = domain.side_length() / particles_per_axis;
+    const TReal offset = (static_cast<TReal>(particles_per_axis) - TReal{1}) / TReal{2};
 
-    std::size_t idx = 0;
+    center_x = domain.wrap_coordinate(center_x);
+    center_y = domain.wrap_coordinate(center_y);
+    center_z = domain.wrap_coordinate(center_z);
+
+    std::size_t idx = starting_idx;
     for (std::size_t i = 0; i < particles_per_axis; ++i)
     {
-        const auto x = (i + 0.5) * dx;
+        const auto x = domain.wrap_coordinate(center_x + (i - offset) * lattice_spacing);
+
         for (std::size_t j = 0; j < particles_per_axis; ++j)
         {
-            const auto y = (j + 0.5) * dx;
+            const auto y =
+                domain.wrap_coordinate(center_y + (j - offset) * lattice_spacing);
+
             for (std::size_t k = 0; k < particles_per_axis; ++k, ++idx)
             {
                 state.position.x[idx] = x;
                 state.position.y[idx] = y;
-                state.position.z[idx] = (k + 0.5) * dx;
+                state.position.z[idx] =
+                    domain.wrap_coordinate(center_z + (k - offset) * lattice_spacing);
+            }
+        }
+    }
+}
+
+template <typename TReal, typename TDomain>
+void cubic_lattice(state::ParticleState<TReal> &state, std::size_t starting_idx,
+                   const TDomain &domain, std::size_t particles_per_axis)
+{
+    const TReal center = domain.side_length() / TReal{2};
+
+    cubic_lattice(state, starting_idx, domain, particles_per_axis, center, center,
+                  center);
+}
+
+inline std::int64_t centered_lattice_coord(std::size_t coord,
+                                           std::size_t particles_per_diameter)
+{
+    return static_cast<std::int64_t>(2 * coord + 1) -
+        static_cast<std::int64_t>(particles_per_diameter);
+}
+
+inline std::size_t spherical_lattice_count(std::size_t particles_per_diameter)
+{
+    std::size_t count = 0;
+
+    for (std::size_t i = 0; i < particles_per_diameter; ++i)
+    {
+        for (std::size_t j = 0; j < particles_per_diameter; ++j)
+        {
+            for (std::size_t k = 0; k < particles_per_diameter; ++k)
+            {
+                const std::int64_t d_i =
+                    centered_lattice_coord(i, particles_per_diameter);
+                const std::int64_t d_j =
+                    centered_lattice_coord(j, particles_per_diameter);
+                const std::int64_t d_k =
+                    centered_lattice_coord(k, particles_per_diameter);
+
+                if (static_cast<std::size_t>(d_i * d_i + d_j * d_j + d_k * d_k) <=
+                    particles_per_diameter * particles_per_diameter)
+                {
+                    ++count;
+                }
+            }
+        }
+    }
+    return count;
+}
+
+template <typename TReal, typename TDomain>
+void spherical_lattice(state::ParticleState<TReal> &state, std::size_t starting_idx,
+                       const TDomain &domain, TReal radius,
+                       std::size_t particles_per_diameter, TReal center_x, TReal center_y,
+                       TReal center_z)
+{
+    if (!std::isfinite(center_x) || !std::isfinite(center_y) || !std::isfinite(center_z))
+    {
+        throw std::invalid_argument("Invalid spherical lattice center coordinates");
+    }
+
+    if (particles_per_diameter <= 0 || !std::isfinite(radius) || radius <= 0 ||
+        2.0 * radius >= domain.side_length())
+    {
+        throw std::invalid_argument("Invalid spherical lattice configuration");
+    }
+
+    const auto particle_count = spherical_lattice_count(particles_per_diameter);
+
+    if (starting_idx > state.size() || particle_count > state.size() - starting_idx)
+    {
+        throw std::invalid_argument("State capacity too low for spherical lattice");
+    }
+
+    const TReal half_spacing = radius / static_cast<TReal>(particles_per_diameter);
+
+    std::size_t idx = starting_idx;
+
+    for (std::size_t i = 0; i < particles_per_diameter; ++i)
+    {
+        for (std::size_t j = 0; j < particles_per_diameter; ++j)
+        {
+            for (std::size_t k = 0; k < particles_per_diameter; ++k)
+            {
+                const std::int64_t d_i =
+                    centered_lattice_coord(i, particles_per_diameter);
+                const std::int64_t d_j =
+                    centered_lattice_coord(j, particles_per_diameter);
+                const std::int64_t d_k =
+                    centered_lattice_coord(k, particles_per_diameter);
+
+                if (static_cast<std::size_t>(d_i * d_i + d_j * d_j + d_k * d_k) <=
+                    particles_per_diameter * particles_per_diameter)
+                {
+                    state.position.x[idx] = center_x + half_spacing * d_i;
+                    state.position.y[idx] = center_y + half_spacing * d_j;
+                    state.position.z[idx] = center_z + half_spacing * d_k;
+                    ++idx;
+                }
             }
         }
     }
 }
 
 template <typename TReal>
-void gaussian_velocities(state::ParticleState<TReal> &state, TReal temperature,
-                         TReal mass, unsigned int seed)
+void gaussian_velocities(state::ParticleState<TReal> &state, std::size_t start_idx,
+                         std::size_t end_idx, TReal temperature, TReal mass,
+                         unsigned int seed)
 {
-    if (state.size() < 2 || !std::isfinite(mass) || mass <= 0 ||
+    if (end_idx - start_idx < 2 || !std::isfinite(mass) || mass <= 0 ||
         !std::isfinite(temperature) || temperature <= 0)
     {
         throw std::invalid_argument("Invalid gaussian state");
@@ -59,7 +175,7 @@ void gaussian_velocities(state::ParticleState<TReal> &state, TReal temperature,
     TReal total_y = 0.0;
     TReal total_z = 0.0;
 
-    for (std::size_t i = 0; i < state.size(); ++i)
+    for (std::size_t i = start_idx; i < end_idx; ++i)
     {
         state.velocity.x[i] = dist(gen);
         total_x += state.velocity.x[i];
@@ -75,7 +191,7 @@ void gaussian_velocities(state::ParticleState<TReal> &state, TReal temperature,
     TReal mean_y = total_y / state.size();
     TReal mean_z = total_z / state.size();
 
-    for (std::size_t i = 0; i < state.size(); ++i)
+    for (std::size_t i = start_idx; i < end_idx; ++i)
     {
         state.velocity.x[i] -= mean_x;
         state.velocity.y[i] -= mean_y;
@@ -89,16 +205,15 @@ void gaussian_velocities(state::ParticleState<TReal> &state, TReal temperature,
         throw std::runtime_error("Non-finite or non-positive kinetic energy");
     }
 
-    TReal scaling_factor =
-        std::sqrt(temperature / diagnostics::temperature(kinetic_energy, state.size()));
+    TReal scaling_factor = std::sqrt(
+        temperature / diagnostics::temperature(kinetic_energy, end_idx - start_idx));
 
-    for (std::size_t i = 0; i < state.size(); ++i)
+    for (std::size_t i = start_idx; i < end_idx; ++i)
     {
         state.velocity.x[i] *= scaling_factor;
         state.velocity.y[i] *= scaling_factor;
         state.velocity.z[i] *= scaling_factor;
     }
 }
-
 
 } // namespace atomweave::init
