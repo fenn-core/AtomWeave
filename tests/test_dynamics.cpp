@@ -21,9 +21,10 @@ int main()
         state::ParticleState<double> state(1);
         physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
         domain::PeriodicCube periodic_cube(10.0);
-        kernel::AllPairsScalar<double> kernel;
-        dynamics::VelocityVerlet<double, kernel::AllPairsScalar<double>>
-            velocity_verlet;
+        kernel::AllPairsScalar<double, decltype(periodic_cube), decltype(lennard_jones)>
+            kernel;
+        dynamics::VelocityVerlet<double, decltype(periodic_cube), decltype(lennard_jones),
+                                 decltype(kernel)> velocity_verlet;
 
         state.set_position(0, 9.9, 0.1, 5.0);
         state.set_velocity(0, 1, -1, 0.5);
@@ -62,9 +63,10 @@ int main()
         state::ParticleState<double> state(2);
         physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
         domain::PeriodicCube periodic_cube(10.0);
-        kernel::AllPairsScalar<double> kernel;
-        dynamics::VelocityVerlet<double, kernel::AllPairsScalar<double>>
-            velocity_verlet;
+        kernel::AllPairsScalar<double, decltype(periodic_cube), decltype(lennard_jones)>
+            kernel;
+        dynamics::VelocityVerlet<double, decltype(periodic_cube), decltype(lennard_jones),
+                                 decltype(kernel)> velocity_verlet;
 
         state.set_position(0, 0.0, 0.0, 0.0);
         state.set_position(1, 1.5, 0.0, 0.0);
@@ -129,9 +131,10 @@ int main()
         state::ParticleState<double> state(2);
         physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
         domain::PeriodicCube periodic_cube(10.0);
-        kernel::AllPairsScalar<double> kernel;
-        dynamics::VelocityVerlet<double, kernel::AllPairsScalar<double>>
-            velocity_verlet;
+        kernel::AllPairsScalar<double, decltype(periodic_cube), decltype(lennard_jones)>
+            kernel;
+        dynamics::VelocityVerlet<double, decltype(periodic_cube), decltype(lennard_jones),
+                                 decltype(kernel)> velocity_verlet;
 
         state.set_position(0, 4.0, 0.0, 0.0);
         state.set_position(1, 5.5, 0.0, 0.0);

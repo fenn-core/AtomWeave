@@ -27,7 +27,8 @@ int main()
     domain::PeriodicCube periodic_cube(24.0);
     kernel::CellScalar kernel(periodic_cube, lennard_jones, 3.0);
 
-    dynamics::VelocityVerlet<double, kernel::CellScalar<double>> velocity_verlet;
+    dynamics::VelocityVerlet<double, decltype(periodic_cube), decltype(lennard_jones),
+                             decltype(kernel)> velocity_verlet;
 
     const double center = periodic_cube.side_length() / 2.0;
     init::spherical_lattice(state, 0, periodic_cube, radius, particles_per_diameter,

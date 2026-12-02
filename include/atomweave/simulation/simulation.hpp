@@ -3,34 +3,30 @@
 #include <stdexcept>
 #include <utility>
 #include "diagnostics/observables.hpp"
-#include "domain/periodic_cube.hpp"
-#include "dynamics/velocity_verlet.hpp"
-#include "physics/lennard_jones.hpp"
 #include "state/particle_state.hpp"
 
 
 namespace atomweave::simulation
 {
 
-template <typename TReal, typename TKernel> class Simulation
+template <typename TReal, typename TDomain, typename TInteraction, typename TKernel,
+          typename TIntegrator>
+class Simulation
 {
     state::ParticleState<TReal> state_;
-    domain::PeriodicCube<TReal> domain_;
-    physics::LennardJones<TReal> interaction_;
+    TDomain domain_;
+    TInteraction interaction_;
     TKernel kernel_;
-    dynamics::VelocityVerlet<TReal, TKernel> integrator_;
+    TIntegrator integrator_;
     TReal mass_;
     TReal dt_;
     std::size_t step_count_;
     TReal potential_energy_;
 
   public:
-    explicit Simulation(state::ParticleState<TReal> state,
-                        domain::PeriodicCube<TReal> periodic_cube,
-                        physics::LennardJones<TReal> interaction,
-                        TKernel kernel,
-                        dynamics::VelocityVerlet<TReal, TKernel> integrator, TReal mass,
-                        TReal dt)
+    explicit Simulation(state::ParticleState<TReal> state, TDomain periodic_cube,
+                        TInteraction interaction, TKernel kernel, TIntegrator integrator,
+                        TReal mass, TReal dt)
 
         : state_(std::move(state)), domain_(std::move(periodic_cube)),
           interaction_(std::move(interaction)), kernel_(std::move(kernel)),
@@ -40,7 +36,7 @@ template <typename TReal, typename TKernel> class Simulation
         {
             throw std::invalid_argument("Invalid simulation parameters");
         }
-        if (interaction_.r_c <= 0 || interaction.r_c >= (domain_.side_length() / 2.0))
+        if (interaction_.r_c <= 0 || interaction_.r_c >= domain_.side_length() / 2.0)
         {
             throw std::invalid_argument("Invalid domain length and/or cutoff distance");
         }
@@ -63,12 +59,12 @@ template <typename TReal, typename TKernel> class Simulation
         return state_;
     }
 
-    [[nodiscard]] const domain::PeriodicCube<TReal> &domain() const
+    [[nodiscard]] const TDomain &domain() const
     {
         return domain_;
     }
 
-    [[nodiscard]] const physics::LennardJones<TReal> &interaction() const
+    [[nodiscard]] const TInteraction &interaction() const
     {
         return interaction_;
     }
@@ -103,7 +99,6 @@ template <typename TReal, typename TKernel> class Simulation
         diagnostics::Observables<TReal> observables;
         return observables.evaluate(state_, mass_, potential_energy_);
     }
-
 };
 
 } // namespace atomweave::simulation

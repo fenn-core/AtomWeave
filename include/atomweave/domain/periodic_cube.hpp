@@ -27,12 +27,12 @@ template <typename TReal> struct PeriodicCube
 
     TReal wrap_coordinate(TReal x) const
     {
-        return (x - L * std::floor(x / L));
+        return x - L * std::floor(x / L);
     }
 
     TReal minimum_image(TReal dx) const
     {
-        return (dx - L * std::round(dx / L));
+        return dx - L * std::round(dx / L);
     }
 
     TReal side_length() const
@@ -42,7 +42,7 @@ template <typename TReal> struct PeriodicCube
 
     TReal volume() const
     {
-        return (L * L * L);
+        return L * L * L;
     }
 };
 

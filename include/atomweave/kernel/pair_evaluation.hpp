@@ -1,19 +1,15 @@
 #pragma once
 
 #include <cmath>
-#include "domain/periodic_cube.hpp"
-#include "physics/lennard_jones.hpp"
 #include "state/particle_state.hpp"
 
 
 namespace atomweave::kernel
 {
 
-template <typename TReal>
-TReal evaluate_pair_scalar(state::ParticleState<TReal> &state,
-                     const domain::PeriodicCube<TReal> &domain,
-                     const physics::LennardJones<TReal> &interaction, std::size_t i,
-                     std::size_t j)
+template <typename TReal, typename TDomain, typename TInteraction>
+TReal evaluate_pair_scalar(state::ParticleState<TReal> &state, const TDomain &domain,
+                           const TInteraction &interaction, std::size_t i, std::size_t j)
 {
     TReal dx = domain.minimum_image(state.position.x[i] - state.position.x[j]);
     TReal dy = domain.minimum_image(state.position.y[i] - state.position.y[j]);

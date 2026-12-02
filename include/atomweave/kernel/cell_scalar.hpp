@@ -2,16 +2,14 @@
 
 #include <algorithm>
 #include <stdexcept>
-#include "domain/periodic_cube.hpp"
 #include "kernel/pair_evaluation.hpp"
-#include "physics/lennard_jones.hpp"
 #include "spatial/cell_list.hpp"
 
 
 namespace atomweave::kernel
 {
 
-template <typename TReal> struct CellScalar
+template <typename TReal, typename TDomain, typename TInteraction> struct CellScalar
 {
   private:
     TReal box_length_;
@@ -19,8 +17,7 @@ template <typename TReal> struct CellScalar
     spatial::CellList<TReal> cell_list_;
 
   public:
-    explicit CellScalar(const domain::PeriodicCube<TReal> &domain,
-                        const physics::LennardJones<TReal> &interaction,
+    explicit CellScalar(const TDomain &domain, const TInteraction &interaction,
                         const TReal search_radius)
         : box_length_(domain.side_length()), search_radius_(search_radius),
           cell_list_(box_length_, search_radius_)
@@ -31,9 +28,8 @@ template <typename TReal> struct CellScalar
         }
     }
 
-    TReal evaluate(state::ParticleState<TReal> &state,
-                   const domain::PeriodicCube<TReal> &domain,
-                   const physics::LennardJones<TReal> &interaction)
+    TReal evaluate(state::ParticleState<TReal> &state, const TDomain &domain,
+                   const TInteraction &interaction)
     {
         box_length_ = domain.side_length();
 

@@ -1,20 +1,17 @@
 #pragma once
 
 #include <algorithm>
-#include "domain/periodic_cube.hpp"
 #include "kernel/pair_evaluation.hpp"
-#include "physics/lennard_jones.hpp"
 #include "state/particle_state.hpp"
 
 
 namespace atomweave::kernel
 {
 
-template <typename TReal> struct AllPairsScalar
+template <typename TReal, typename TDomain, typename TInteraction> struct AllPairsScalar
 {
-    TReal evaluate(state::ParticleState<TReal> &state,
-                   const domain::PeriodicCube<TReal> &domain,
-                   const physics::LennardJones<TReal> &interaction)
+    TReal evaluate(state::ParticleState<TReal> &state, const TDomain &domain,
+                   const TInteraction &interaction)
     {
         TReal total_energy = 0.0;
 

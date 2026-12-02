@@ -16,42 +16,43 @@ namespace atomweave::io
 
 inline void write_observables_header(std::ostream &ofstream)
 {
-    ofstream << "step,time,kinetic_energy,potential_energy,total_energy,temperature,px,py,"
-               "pz\n";
+    ofstream
+        << "step,time,kinetic_energy,potential_energy,total_energy,temperature,px,py,"
+           "pz\n";
 }
 
-template <typename TReal, typename TKernel>
+template <typename TReal, typename... Types>
 static void write_observables(std::ofstream &ofstream,
-                              const simulation::Simulation<TReal, TKernel> &simulation)
+                              const simulation::Simulation<TReal, Types...> &simulation)
 {
     diagnostics::Observables<TReal> observables = simulation.observables();
 
     ofstream << std::setprecision(std::numeric_limits<TReal>::max_digits10)
-            << simulation.step_count() << "," << simulation.time() << ","
-            << observables.kinetic_energy << "," << simulation.potential_energy() << ","
-            << observables.total_energy << "," << observables.temperature << ","
-            << observables.momentum[0] << "," << observables.momentum[1] << ","
-            << observables.momentum[2] << "\n";
+             << simulation.step_count() << "," << simulation.time() << ","
+             << observables.kinetic_energy << "," << simulation.potential_energy() << ","
+             << observables.total_energy << "," << observables.temperature << ","
+             << observables.momentum[0] << "," << observables.momentum[1] << ","
+             << observables.momentum[2] << "\n";
 }
 
-template <typename TReal, typename TKernel>
+template <typename TReal, typename... Types>
 static void write_xyz_frame(std::ostream &ofstream,
-                            const simulation::Simulation<TReal, TKernel> &simulation)
+                            const simulation::Simulation<TReal, Types...> &simulation)
 {
     TReal L = simulation.domain().side_length();
     const auto &state_ = simulation.state();
 
     ofstream << std::setprecision(std::numeric_limits<TReal>::max_digits10)
-            << state_.size() << "\n"
-            << "Lattice=" << "\"" << L << " 0 0 0 " << L << " 0 0 0 " << L << "\" "
-            << "Properties=species:S:1:pos:R:3 " << "pbc=\"T T T\""
-            << " Step=" << simulation.step_count() << " Time=" << simulation.time()
-            << "\n";
+             << state_.size() << "\n"
+             << "Lattice=" << "\"" << L << " 0 0 0 " << L << " 0 0 0 " << L << "\" "
+             << "Properties=species:S:1:pos:R:3 " << "pbc=\"T T T\""
+             << " Step=" << simulation.step_count() << " Time=" << simulation.time()
+             << "\n";
 
     for (std::size_t i = 0; i < state_.size(); ++i)
     {
         ofstream << "Ar " << state_.position.x[i] << " " << state_.position.y[i] << " "
-                << state_.position.z[i] << "\n";
+                 << state_.position.z[i] << "\n";
     }
 }
 
@@ -79,7 +80,8 @@ class RunOutput
         case_path_ = output_path_ / case_name_;
         std::filesystem::create_directories(case_path_);
 
-        if (!std::filesystem::exists(case_path_) || !std::filesystem::is_directory(case_path_))
+        if (!std::filesystem::exists(case_path_) ||
+            !std::filesystem::is_directory(case_path_))
         {
             throw std::runtime_error("Writer failed to case directory");
         }
@@ -111,8 +113,8 @@ class RunOutput
         return case_path_;
     }
 
-    template <typename TReal, typename TKernel>
-    void write(const simulation::Simulation<TReal, TKernel> &simulation)
+    template <typename TReal, typename... Types>
+    void write(const simulation::Simulation<TReal, Types...> &simulation)
     {
         auto step = simulation.step_count();
 
