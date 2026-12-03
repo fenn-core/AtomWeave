@@ -1,9 +1,41 @@
 # AtomWeave
 
-A high performance molecular dynamics engine in modern C++ focusing on architecture-aware optimization.
+A high-performance molecular dynamics engine written in C++20, focusing on architecture-aware optimization. The goal is to provide a testbed for multithreading and SIMD performance investigations, including comparisons between compiler-generated vectorized code and handwritten intrinsics.
 
-## Current Status
+## Current State
 
-AtomWeave is in early development. The repository currently contains a Lennard–Jones interaction model and a scalar force evaluation kernel, with preliminary numerical testing.
+v0.1.0 provides the computational foundations of AtomWeave.
 
-The long term goal is to develop a high performance molecular dynamics engine for investigating and benchmarking architecture-specific optimizations.
+It includes pure C++20 implementations of pair-force kernels, a force-shifted Lennard–Jones interaction model, and a periodic cubic domain with spatial partitioning.
+
+## Repository Layout
+
+```
+.
+├── include/
+│   └── atomweave/     # Source templates
+├── src/               # Main executable source
+│   └── main.cpp
+├── tests/             # Validation and correctness tests
+├── plots/             # Generated plots
+├── results/           # Simulation output
+├── tools/
+│   └── analysis/      # Python analysis and plotting tools
+├── docs/              # Project documentation
+├── CMakeLists.txt
+├── CMakePresets.json
+├── LICENSE            # MIT License
+└── README.md
+```
+
+## Documentation
+
+The docs are organized by subsystem. See the [documentation index](docs/README.md) for an overview.
+
+## Next Objective
+
+Implement AVX2 and AVX-512 versions of the force kernels using intrinsics, and benchmark them against the existing compiler-optimized implementations.
+
+## License
+
+Licensed under the [MIT License](LICENSE).
