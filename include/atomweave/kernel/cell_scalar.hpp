@@ -33,7 +33,7 @@ template <typename TReal, typename TDomain, typename TInteraction> struct CellSc
     {
         box_length_ = domain.side_length();
 
-        if (search_radius_ <= interaction.r_c || search_radius_ > cell_list_.cell_width())
+        if (search_radius_ < interaction.r_c || search_radius_ > cell_list_.cell_width())
         {
             throw std::invalid_argument("Invalid CellForce search radius");
         }

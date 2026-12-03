@@ -145,9 +145,12 @@ void spherical_lattice(state::ParticleState<TReal> &state, std::size_t starting_
                 if (static_cast<std::size_t>(d_i * d_i + d_j * d_j + d_k * d_k) <=
                     particles_per_diameter * particles_per_diameter)
                 {
-                    state.position.x[idx] = center_x + half_spacing * d_i;
-                    state.position.y[idx] = center_y + half_spacing * d_j;
-                    state.position.z[idx] = center_z + half_spacing * d_k;
+                    state.position.x[idx] =
+                        domain.wrap_coordinate(center_x + half_spacing * d_i);
+                    state.position.y[idx] =
+                        domain.wrap_coordinate(center_y + half_spacing * d_j);
+                    state.position.z[idx] =
+                        domain.wrap_coordinate(center_z + half_spacing * d_k);
                     ++idx;
                 }
             }
@@ -160,7 +163,8 @@ void gaussian_velocities(state::ParticleState<TReal> &state, std::size_t start_i
                          std::size_t end_idx, TReal temperature, TReal mass,
                          unsigned int seed)
 {
-    if (end_idx - start_idx < 2 || !std::isfinite(mass) || mass <= 0 ||
+    if (start_idx > end_idx || end_idx > state.size() || end_idx - start_idx < 2 ||
+        !std::isfinite(mass) || mass <= 0 ||
         !std::isfinite(temperature) || temperature <= 0)
     {
         throw std::invalid_argument("Invalid gaussian state");
@@ -187,9 +191,10 @@ void gaussian_velocities(state::ParticleState<TReal> &state, std::size_t start_i
         total_z += state.velocity.z[i];
     }
 
-    TReal mean_x = total_x / state.size();
-    TReal mean_y = total_y / state.size();
-    TReal mean_z = total_z / state.size();
+    const auto particle_count = end_idx - start_idx;
+    TReal mean_x = total_x / particle_count;
+    TReal mean_y = total_y / particle_count;
+    TReal mean_z = total_z / particle_count;
 
     for (std::size_t i = start_idx; i < end_idx; ++i)
     {
@@ -198,7 +203,14 @@ void gaussian_velocities(state::ParticleState<TReal> &state, std::size_t start_i
         state.velocity.z[i] -= mean_z;
     }
 
-    TReal kinetic_energy = diagnostics::kinetic_energy(state, mass);
+    TReal kinetic_energy = 0;
+    for (std::size_t i = start_idx; i < end_idx; ++i)
+    {
+        kinetic_energy += state.velocity.x[i] * state.velocity.x[i] +
+                          state.velocity.y[i] * state.velocity.y[i] +
+                          state.velocity.z[i] * state.velocity.z[i];
+    }
+    kinetic_energy *= TReal{0.5} * mass;
 
     if (!std::isfinite(kinetic_energy) || kinetic_energy <= 0)
     {
@@ -206,7 +218,7 @@ void gaussian_velocities(state::ParticleState<TReal> &state, std::size_t start_i
     }
 
     TReal scaling_factor = std::sqrt(
-        temperature / diagnostics::temperature(kinetic_energy, end_idx - start_idx));
+        temperature / diagnostics::temperature(kinetic_energy, particle_count));
 
     for (std::size_t i = start_idx; i < end_idx; ++i)
     {
