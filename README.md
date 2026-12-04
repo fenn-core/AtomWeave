@@ -36,6 +36,13 @@ The docs are organized by subsystem. See the [documentation index](docs/README.m
 
 Implement AVX2 and AVX-512 versions of the force kernels using intrinsics, and benchmark them against the existing compiler-optimized implementations.
 
+## Third-Party Dependencies
+
+- [toml++](https://github.com/marzer/tomlplusplus) — TOML parsing,
+  licensed under the MIT License.
+  See [license](include/tomlplusplus/LICENSE).
+
 ## License
 
 Licensed under the [MIT License](LICENSE).
+

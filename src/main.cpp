@@ -8,6 +8,7 @@
 #include "physics/lennard_jones.hpp"
 #include "simulation/simulation.hpp"
 #include "state/particle_state.hpp"
+#include "tomlplusplus/toml.hpp"
 
 
 int main()

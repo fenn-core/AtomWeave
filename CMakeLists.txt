@@ -13,7 +13,6 @@ add_library(atomweave_core INTERFACE)
 target_compile_features(atomweave_core INTERFACE cxx_std_20)
 
 target_include_directories(atomweave_core INTERFACE
-        ${PROJECT_SOURCE_DIR}/src
         ${PROJECT_SOURCE_DIR}/include/atomweave
 )
 
@@ -24,8 +23,12 @@ target_compile_options(atomweave_core INTERFACE
         -Werror=return-type
 )
 
-
 add_executable(AtomWeave src/main.cpp)
+
+target_include_directories(AtomWeave PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+)
+
 target_link_libraries(AtomWeave PRIVATE atomweave_core)
 
 
