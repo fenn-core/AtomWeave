@@ -35,7 +35,7 @@ the canonical domain.
 
 Mapping relative displacements to their nearest periodic image:
 
-$`m(d)=d-L\operatorname{round}\left(\frac{d}{L}\right)`$
+$`m(d)=d-L\ \text{round}\left(\frac{d}{L}\right)`$
 
 Despite their mathematical similarity, these are two distinct transformations with different
 purposes.

@@ -38,7 +38,7 @@ Comparative performance of these layouts has not yet been investigated.
 ## Memory Footprint
 
 Each particle requires storage for nine floating-point values, amounting to
-$`M = 9 \cdot \operatorname{sizeof}(TReal)`$, bytes.
+$`M = 9 \cdot \text{sizeof}(TReal)`$, bytes.
 
 Assuming IEEE 754 single and double precision representations:
 
