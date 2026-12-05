@@ -1,5 +1,7 @@
 # AtomWeave
 
+[![Linux CI](https://github.com/fenn-core/AtomWeave/actions/workflows/ci.yml/badge.svg)](https://github.com/fenn-core/AtomWeave/actions/workflows/ci.yml)
+
 A high-performance molecular dynamics engine written in C++20, focusing on architecture-aware optimization. The goal is to provide a testbed for multithreading and SIMD performance investigations, including comparisons between compiler-generated vectorized code and handwritten intrinsics.
 
 ## Current State
