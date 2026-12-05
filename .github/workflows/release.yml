@@ -1,0 +1,39 @@
+name: Linux Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  linux-x86-64:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Run tests
+        run: cmake --workflow --preset test-all
+
+      - name: Build
+        run: cmake --workflow --preset build-release
+
+      - name: Package
+        run: |
+          mkdir -p dist/AtomWeave
+          cp build/release/AtomWeave dist/AtomWeave/
+          cp -r configs dist/AtomWeave/
+          cp LICENSE README.md dist/AtomWeave/
+          cp include/tomlplusplus/LICENSE dist/AtomWeave/LICENSE-tomlplusplus
+
+          tar -czf "AtomWeave-${GITHUB_REF_NAME}-linux-x86_64.tar.gz" \
+              -C dist AtomWeave
+
+      - name: Upload release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" \
+              "AtomWeave-${GITHUB_REF_NAME}-linux-x86_64.tar.gz"
