@@ -1,2 +1,3 @@
 tools/analysis/plots.py linguist-generated=true
+tools/animation/animation.py linguist-generated=true
 include/tomlplusplus/toml.hpp linguist-vendored=true
