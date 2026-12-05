@@ -1,58 +1,107 @@
 #include <filesystem>
 #include <iostream>
+#include <limits>
+#include <stdexcept>
+#include <utility>
 #include "domain/periodic_cube.hpp"
 #include "dynamics/velocity_verlet.hpp"
 #include "initialization/init.hpp"
+#include "io/config.hpp"
 #include "io/writers.hpp"
 #include "kernel/cell_scalar.hpp"
 #include "physics/lennard_jones.hpp"
 #include "simulation/simulation.hpp"
 #include "state/particle_state.hpp"
-#include "tomlplusplus/toml.hpp"
 
-
-int main()
+int main(int argc, char *argv[])
 {
     using namespace atomweave;
 
-    const std::size_t particles_per_diameter = 9;
-    const double radius = 5.4;
-    const double temperature = 0.25;
-    const double mass = 1.0;
-    const std::size_t steps = 10000;
-    const std::size_t output_interval = 25;
-
-    state::ParticleState<double> state(
-        init::spherical_lattice_count(particles_per_diameter));
-    physics::LennardJones lennard_jones(1.0, 1.0, 2.5);
-    domain::PeriodicCube periodic_cube(24.0);
-    kernel::CellScalar kernel(periodic_cube, lennard_jones, 3.0);
-
-    dynamics::VelocityVerlet<double, decltype(periodic_cube), decltype(lennard_jones),
-                             decltype(kernel)> velocity_verlet;
-
-    const double center = periodic_cube.side_length() / 2.0;
-    init::spherical_lattice(state, 0, periodic_cube, radius, particles_per_diameter,
-                            center, center, center);
-    init::gaussian_velocities(state, 0, state.size(), temperature, mass, 42);
-
-    simulation::Simulation simulation_0 = simulation::Simulation(
-        state, periodic_cube, lennard_jones, kernel, velocity_verlet, mass, 0.002);
-
-    std::filesystem::path repo_root =
-        std::filesystem::current_path().parent_path().parent_path();
-
-    std::filesystem::path output_path = repo_root / "results";
-
-    io::RunOutput output(output_path, "cool_sphere");
-
-    for (std::size_t i = 0; i < steps; ++i)
+    if (argc != 2)
     {
-        if (i % output_interval == 0)
-            output.write(simulation_0);
-
-        simulation_0.step();
+        std::cerr << "Usage: atomweave <config.toml>\n";
+        return 1;
     }
 
+    const auto config = io::read_config<double>(argv[1]);
+
+    if (config.precision != "double" || config.kernel != "cell_scalar" ||
+        config.interaction_model != "lennard_jones")
+    {
+        throw std::invalid_argument("Unsupported simulation configuration");
+    }
+
+    if (config.cluster_radii.empty())
+    {
+        throw std::invalid_argument("At least one cluster is required");
+    }
+
+    std::size_t particle_count = 0;
+
+    for (auto p : config.particles_per_diameter)
+        particle_count += init::spherical_lattice_count(p);
+
+    state::ParticleState<double> state(particle_count);
+
+    physics::LennardJones lennard_jones(config.sigma, config.epsilon, config.cutoff);
+
+    domain::PeriodicCube periodic_cube(config.box_length);
+
+    kernel::CellScalar kernel(periodic_cube, lennard_jones, config.search_radius);
+
+    dynamics::VelocityVerlet<double, decltype(periodic_cube), decltype(lennard_jones),
+                             decltype(kernel)>
+        velocity_verlet;
+
+    std::size_t offset = 0;
+
+    for (std::size_t i = 0; i < config.cluster_radii.size(); ++i)
+    {
+        if (config.cluster_types[i] != "sphere")
+        {
+            throw std::invalid_argument("Unsupported cluster type");
+        }
+
+        if (config.seeds[i] > std::numeric_limits<unsigned int>::max())
+        {
+            throw std::invalid_argument("Cluster seed exceeds supported range");
+        }
+
+        const auto p = config.particles_per_diameter[i];
+        const auto count = init::spherical_lattice_count(p);
+        const auto &center = config.cluster_centers[i];
+        const auto &velocity = config.bulk_velocities[i];
+
+        init::spherical_lattice(state, offset, periodic_cube, config.cluster_radii[i], p,
+                                center[0], center[1], center[2]);
+
+        init::gaussian_velocities(state, offset, offset + count, config.temperatures[i],
+                                  config.mass, static_cast<unsigned int>(config.seeds[i]));
+
+        for (std::size_t j = offset; j < offset + count; ++j)
+        {
+            state.set_velocity(j, state.velocity.x[j] + velocity[0],
+                               state.velocity.y[j] + velocity[1],
+                               state.velocity.z[j] + velocity[2]);
+        }
+
+        offset += count;
+    }
+
+    simulation::Simulation simulation_0(std::move(state), periodic_cube, lennard_jones,
+                                        kernel, velocity_verlet, config.mass, config.dt);
+
+    io::RunOutput output(std::filesystem::path(config.output_directory),
+                         config.output_name, true, true, config.csv_interval,
+                         config.xyz_interval);
+
     output.write(simulation_0);
+
+    for (std::size_t i = 0; i < config.steps; ++i)
+    {
+        simulation_0.step();
+        output.write(simulation_0);
+    }
+
+    return 0;
 }

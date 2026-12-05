@@ -1,0 +1,42 @@
+[simulation]
+steps = 18000
+dt = 0.001
+mass = 1.0
+precision = "double"
+kernel = "cell_scalar"
+
+[domain]
+length = 64.0
+
+[interaction]
+model = "lennard_jones"
+sigma = 1.0
+epsilon = 1.0
+cutoff = 2.5
+
+[spatial]
+search_radius = 3.0
+
+[[initialization.clusters]]
+type = "sphere"
+center = [18.0, 26.0, 32.0]
+radius = 9.2
+particles_per_diameter = 16
+temperature = 0.1
+bulk_velocity = [3.0, 0.0, 0.0]
+seed = 42
+
+[[initialization.clusters]]
+type = "sphere"
+center = [46.0, 38.0, 32.0]
+radius = 9.2
+particles_per_diameter = 16
+temperature = 0.1
+bulk_velocity = [-3.0, 0.0, 0.0]
+seed = 43
+
+[output]
+directory = "results"
+name = "oblique_collision"
+csv_interval = 10
+xyz_interval = 25
